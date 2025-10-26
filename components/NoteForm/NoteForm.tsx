@@ -4,7 +4,7 @@ import css from "./NoteForm.module.css";
 import { useId } from "react";
 import type { NoteTag } from "@/types/note";
 import { useRouter } from "next/navigation";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createNote, CreateNoteRequest } from "@/lib/api/clientApi";
 import { useNoteDraftStore } from "@/lib/store/noteStore";
 
@@ -15,6 +15,7 @@ interface NoteFormProps {
 export default function NoteForm({ tags }: NoteFormProps) {
   const fieldId = useId();
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const { draft, setDraft, clearDraft } = useNoteDraftStore();
 
@@ -27,7 +28,8 @@ export default function NoteForm({ tags }: NoteFormProps) {
 
   const { mutate } = useMutation({
     mutationFn: createNote,
-    onSuccess: () => {
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["notes"] });
       clearDraft();
       router.back();
     },

@@ -5,25 +5,37 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import css from "./EditProfilePage.module.css";
 import { getMe, updateMe } from "@/lib/api/clientApi";
+import { useAuthStore } from "@/lib/store/authStore";
 
 export default function EditProfilePage() {
-  const router = useRouter();
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [avatar, setAvatar] = useState("");
+  const router = useRouter();
+  const { user, setUser } = useAuthStore();
 
   useEffect(() => {
-    getMe().then(user => {
-      setUsername(user.username ?? "");
-      setEmail(user.email ?? "");
-      setAvatar(user.avatar ?? "");
-    });
-  }, []);
+    if (!user) {
+      getMe().then(currentUser => {
+        setUser(currentUser);
+        setUsername(currentUser.username ?? "");
+        setEmail(currentUser.email ?? "");
+        setAvatar(currentUser.avatar ?? "");
+      });
+    }
+  }, [user, setUser]);
 
   const handleSave = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
-      await updateMe({ username });
+      const updatedUser = await updateMe({ username });
+
+      setUser({
+        email: updatedUser.email,
+        username: updatedUser.username,
+        avatar: updatedUser.avatar,
+      });
+
       router.push("/profile");
     } catch (error) {
       console.error("Error updating profile:", error);
