@@ -53,38 +53,23 @@ export const fetchNotes = async (
       tag,
       sortBy,
     },
-    headers: {
-      Authorization: `Bearer ${process.env.NEXT_PUBLIC_NOTEHUB_TOKEN}`,
-    },
   });
 
   return response.data;
 };
 
 export const createNote = async (data: CreateNoteRequest): Promise<Note> => {
-  const response = await nextServerApi.post<Note>("/notes", data, {
-    headers: {
-      Authorization: `Bearer ${process.env.NEXT_PUBLIC_NOTEHUB_TOKEN}`,
-    },
-  });
+  const response = await nextServerApi.post<Note>("/notes", data);
   return response.data;
 };
 
 export const deleteNote = async (noteId: string): Promise<Note> => {
-  const response = await nextServerApi.delete<Note>(`/notes/${noteId}`, {
-    headers: {
-      Authorization: `Bearer ${process.env.NEXT_PUBLIC_NOTEHUB_TOKEN}`,
-    },
-  });
+  const response = await nextServerApi.delete<Note>(`/notes/${noteId}`);
   return response.data;
 };
 
 export const fetchNoteById = async (id: string): Promise<Note> => {
-  const response = await nextServerApi.get<Note>(`/notes/${id}`, {
-    headers: {
-      Authorization: `Bearer ${process.env.NEXT_PUBLIC_NOTEHUB_TOKEN}`,
-    },
-  });
+  const response = await nextServerApi.get<Note>(`/notes/${id}`);
   return response.data;
 };
 

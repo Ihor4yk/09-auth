@@ -22,12 +22,17 @@ export default function EditProfilePage() {
         setEmail(currentUser.email ?? "");
         setAvatar(currentUser.avatar ?? "");
       });
+    } else {
+      setUsername(user.username ?? "");
+      setEmail(user.email ?? "");
+      setAvatar(user.avatar ?? "");
     }
   }, [user, setUser]);
 
-  const handleSave = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  async function handleSave(formData: FormData) {
     try {
+      const username = formData.get("username") as string;
+
       const updatedUser = await updateMe({ username });
 
       setUser({
@@ -40,10 +45,10 @@ export default function EditProfilePage() {
     } catch (error) {
       console.error("Error updating profile:", error);
     }
-  };
+  }
 
   const handleCancel = () => {
-    router.push("/profile");
+    router.back();
   };
 
   return (
@@ -53,19 +58,16 @@ export default function EditProfilePage() {
 
         {avatar && <Image src={avatar} alt="User Avatar" width={120} height={120} className={css.avatar} />}
 
-        <form className={css.profileInfo} onSubmit={handleSave}>
+        <form className={css.profileInfo} action={handleSave}>
           <div className={css.usernameWrapper}>
             <label htmlFor="username">Username:</label>
-            <input
-              id="username"
-              type="text"
-              className={css.input}
-              value={username}
-              onChange={e => setUsername(e.target.value)}
-            />
+            <input id="username" name="username" type="text" className={css.input} defaultValue={username} required />
           </div>
 
-          <p>Email: {email}</p>
+          <div className={css.emailWrapper}>
+            <label htmlFor="email">Email:</label>
+            <input id="email" name="email" type="email" className={css.input} value={email} readOnly />
+          </div>
 
           <div className={css.actions}>
             <button type="submit" className={css.saveButton}>
